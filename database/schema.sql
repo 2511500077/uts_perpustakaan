@@ -1,5 +1,5 @@
 CREATE DATABASE IF NOT EXISTS uts_perpustakaan
-  CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE uts_perpustakaan;
 
 SET FOREIGN_KEY_CHECKS = 0;
