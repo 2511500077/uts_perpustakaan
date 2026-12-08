@@ -15,7 +15,27 @@ try {
 
             $id = (int)$_GET['id'];
 
-            $stmt = $conn->prepare('SELECT id,kode_buku,judul,pengarang,tahun_terbit,stok,created_at FROM buku WHERE id=?');
+           $stmt = $conn->prepare("
+    SELECT
+        b.id,
+        b.kode_buku,
+        b.judul,
+        b.pengarang,
+        b.tahun_terbit,
+        b.stok,
+        b.created_at,
+        COALESCE(pa.nama_anggota, 'Belum pernah dipinjam') AS nama_anggota
+    FROM buku b
+    LEFT JOIN (
+        SELECT
+            p.buku_id,
+            GROUP_CONCAT(DISTINCT a.nama ORDER BY a.nama SEPARATOR ', ') AS nama_anggota
+        FROM peminjaman p
+        INNER JOIN anggota a ON a.id = p.anggota_id
+        GROUP BY p.buku_id
+    ) pa ON pa.buku_id = b.id
+    WHERE b.id = ?
+");
             $stmt->bind_param('i', $id);
             $stmt->execute();
 
@@ -39,7 +59,31 @@ try {
         $offset = ($page - 1) * $limit;
         $like = '%' . $search . '%';
 
-        $stmt = $conn->prepare('SELECT id,kode_buku,judul,pengarang,tahun_terbit,stok,created_at FROM buku WHERE kode_buku LIKE ? OR judul LIKE ? OR pengarang LIKE ? ORDER BY id LIMIT ? OFFSET ?');
+        $stmt = $conn->prepare("
+    SELECT
+        b.id,
+        b.kode_buku,
+        b.judul,
+        b.pengarang,
+        b.tahun_terbit,
+        b.stok,
+        b.created_at,
+        COALESCE(pa.nama_anggota, 'Belum pernah dipinjam') AS nama_anggota
+    FROM buku b
+    LEFT JOIN (
+        SELECT
+            p.buku_id,
+            GROUP_CONCAT(DISTINCT a.nama ORDER BY a.nama SEPARATOR ', ') AS nama_anggota
+        FROM peminjaman p
+        INNER JOIN anggota a ON a.id = p.anggota_id
+        GROUP BY p.buku_id
+    ) pa ON pa.buku_id = b.id
+    WHERE b.kode_buku LIKE ?
+       OR b.judul LIKE ?
+       OR b.pengarang LIKE ?
+    ORDER BY b.id
+    LIMIT ? OFFSET ?
+");
         $stmt->bind_param('sssii', $like, $like, $like, $limit, $offset);
         $stmt->execute();
 
